@@ -1223,9 +1223,9 @@ class GPTModel(nn.Module):
 		return logits
 
 
-torch.manual_seed(123)
-model=GPTModel(GPT_CONFIG_124M)
 def generate_text_simple(model, idx, max_new_tokens, context_size):
+	torch.manual_seed(123)
+	model=GPTModel(GPT_CONFIG_124M)
 	#idx is (batch, n_tokens) array of indices in the current context
 	'''Input batch:
 	batch = torch.tensor([
@@ -1260,6 +1260,8 @@ def generate_text_simple(model, idx, max_new_tokens, context_size):
 	return idx
 
 def test_generation():
+	torch.manual_seed(123)
+	model=GPTModel(GPT_CONFIG_124M)
 	start_context="Hello, I am"
 	tokenizer = tiktoken.get_encoding("gpt2")
 	encoded = tokenizer.encode(start_context)
@@ -1270,7 +1272,7 @@ def test_generation():
 	encoded: [15496, 11, 314, 716]
 	encoded_tensor.shape: torch.Size([1, 4])
 	'''
-	model.eval()
+	model.eval()#Disable dropout during interference
 	out = generate_text_simple(
 		model=model,
 		idx=encoded_tensor,
@@ -1285,4 +1287,104 @@ def test_generation():
 	#Hello, I am Featureiman Byeswickattribute argue
 	#We have not yet trained this model, so output is completely random.
 
-test_generation()
+
+def text_to_token_ids(text, tokenizer):
+	encoded = tokenizer.encode(text, allowed_special={'<|end_of_text|>'})
+	encoded_tensor = torch.tensor(encoded).unsqueeze(0) #Add batch dimension
+	return encoded_tensor
+
+def token_ids_to_text(token_ids, tokenizer):
+	flat=token_ids.squeeze(0) # Remove batch dimension
+	return tokenizer.decode(flat.tolist())
+
+def measuring_loss_function():
+	start_context="Every effort moves you"
+	tokenizer=tiktoken.get_encoding("gpt2")
+
+	model=GPTModel(GPT_CONFIG_124M)
+	token_ids = generate_text_simple(
+		model=model,
+		idx=text_to_token_ids(start_context,tokenizer),
+		max_new_tokens=10,
+		context_size=GPT_CONFIG_124M["context_length"]
+	)
+	print("Output text:\n", token_ids_to_text(token_ids, tokenizer))
+	#Output text:
+	#Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant
+
+	inputs=torch.tensor([[16833, 3626, 6100], 	#Every effort moves
+								[40, 1107, 588]])	#I really like
+
+	targets=torch.tensor([[3626, 6100, 345],		#effort moves you forward
+						[1107, 588, 11311]])		#really like chocolate
+
+	with torch.no_grad():
+		logits = model(inputs)
+
+	probas = torch.softmax(logits, dim=-1)
+	print(probas.shape)#batch_size, num_tokens, vocab_size
+
+	token_ids = torch.argmax(probas, dim=-1, keepdim=True)
+	print("Token IDs:\n", token_ids)
+	'''
+	Token IDs:
+	 tensor([[[  331],
+					 [19437],
+					 [48769]],
+
+					[[ 7853],
+					 [32607],
+					 [24784]]])
+	'''
+
+	#Construct a loss function -- Find cross entropy loss
+	print(f"Targets batch 1: {token_ids_to_text(targets[0], tokenizer)}")
+	print(f"Outputs batch 1: {token_ids_to_text(token_ids[0].flatten(), tokenizer)}")
+	'''
+	Targets batch 1:  effort moves you
+	Outputs batch 1:  unarmedJust NW
+	'''
+
+	text_idx = 0
+	target_probas_1 = probas[text_idx, [0,1,2], targets[text_idx]]
+	print("Text 1:", target_probas_1)
+	#Text 1: tensor([2.4818e-05, 3.4672e-05, 1.4684e-05])
+
+	text_idx = 1
+	target_probas_2 = probas[text_idx, [0,1,2], targets[text_idx]]
+	print("Text 2:", target_probas_2)
+	#Text 2: tensor([8.7016e-06, 1.6593e-05, 3.7062e-05])
+
+	#Compute logarithm of all token probabilities
+	log_probas = torch.log(torch.cat((target_probas_1, target_probas_2)))
+	print(log_probas)
+	#tensor([-10.6039, -10.2696, -11.1287, -11.6520, -11.0065, -10.2029])
+
+	#Calculate the average probability for each token
+	avg_log_probas = torch.mean(log_probas)
+	print(avg_log_probas)
+
+	neg_avg_probas = avg_log_probas * -1
+	print(neg_avg_probas)
+	#tensor(10.8106)
+
+	#Calculate the cross entropy
+	logits_flat = logits.flatten(0,1)
+	targets_flat = targets.flatten()
+
+	print("Flattened logits:", logits_flat.shape)
+	print("Flattened logits:", targets_flat.shape)
+
+	loss = torch.nn.functional.cross_entropy(logits_flat, targets_flat)
+	print(loss)
+	'''
+	Flattened logits: torch.Size([6, 50257])
+	Flattened logits: torch.Size([6])
+	tensor(10.8106)
+	'''
+
+	perplexity = torch.exp(loss)
+	print(perplexity)
+	#tensor(65902.8359)??????This is even more than vocabulary size!!!
+
+measuring_loss_function()
