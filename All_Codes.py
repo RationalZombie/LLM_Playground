@@ -215,8 +215,7 @@ class GPTDataSetV1(Dataset):
 		self.target_ids = []
 
 		#Tokenize the entire text
-		token_ids = tokenizer.encode(txt,
-																 allowed_special=set("<|endoftext|>", ))
+		token_ids = tokenizer.encode(txt, allowed_special=set("<|endoftext|>", ))
 
 		#Use a sliding window to chunk the book into overlapping sequences of max_length
 		for i in range(0, len(token_ids) - max_length, stride):
@@ -1387,4 +1386,25 @@ def measuring_loss_function():
 	print(perplexity)
 	#tensor(65902.8359)??????This is even more than vocabulary size!!!
 
-measuring_loss_function()
+def evaluating_LLM_performance():
+	import os
+	import urllib.request
+	import tiktoken
+
+	file_path="the-verdict.txt"
+
+	with open(file_path, "r", encoding="utf-8") as file:
+		text_data = file.read()
+	#First 100 characters
+	print(text_data[:99])#I HAD always thought Jack Gisburn rather a cheap genius--though a good fellow enough--so it was no
+	print(text_data[-99:])#it for me! The Strouds stand alone, and happen once--but there's no exterminating our kind of art."
+
+	tokenizer=tiktoken.get_encoding("gpt2")
+	total_characters=len(text_data)
+	total_tokens = len(tokenizer.encode(text_data))
+	print("Characters:", total_characters)#Characters: 20479
+	print("Tokens:", total_tokens)#Tokens: 5145
+
+
+
+evaluating_LLM_performance()
