@@ -234,7 +234,7 @@ class GPTDataSetV1(Dataset):
 def create_dataloader_v1(
 		txt,
 		batch_size=4,
-		max_length=256,
+		max_length=1024,
 		stride=128,
 		shuffle=True,
 		drop_last=True,
@@ -248,10 +248,10 @@ def create_dataloader_v1(
 
 	#Create dataloader
 	dataloader = DataLoader(dataset,
-													batch_size=batch_size,
-													shuffle=shuffle,
-													drop_last=drop_last,
-													num_workers=num_workers)
+							batch_size=batch_size,
+							shuffle=shuffle,
+							drop_last=drop_last,
+							num_workers=num_workers)
 
 	return dataloader
 
@@ -1405,6 +1405,83 @@ def evaluating_LLM_performance():
 	print("Characters:", total_characters)#Characters: 20479
 	print("Tokens:", total_tokens)#Tokens: 5145
 
+	#Train/validation ratio
+	train_ratio = 0.90
+	split_idx = int(train_ratio*len(text_data))
+	train_data = text_data[:split_idx]
+	val_data = text_data[split_idx:]
 
+	torch.manual_seed(123)
+
+	train_loader = create_dataloader_v1(
+		train_data,
+		batch_size=2,
+		max_length=GPT_CONFIG_124M["context_length"],
+		stride=GPT_CONFIG_124M["context_length"],
+		drop_last=True,
+		shuffle=True,
+		num_workers=0
+	)
+
+	val_loader = create_dataloader_v1(
+		val_data,
+		batch_size=2,
+		max_length=GPT_CONFIG_124M["context_length"],
+		stride=GPT_CONFIG_124M["context_length"],
+		drop_last=True,
+		shuffle=True,
+		num_workers=0
+	)
+
+	#Sanity check
+	if total_tokens * (train_ratio) < GPT_CONFIG_124M["context_length"]:
+		print("Not enough tokens for the training loader."
+				"Try to lower the 'GPT_CONFIG_124M['context_length']' or "
+				"Increase the 'training_ratio'")
+	if total_tokens * (1-train_ratio) < GPT_CONFIG_124M["context_length"]:
+		print("Not enough tokens for the training loader."
+				"Try to lower the 'GPT_CONFIG_124M['context_length']' or "
+				"Increase the 'training_ratio'")
+	
+	torch.manual_seed(123)
+	model = GPTModel(GPT_CONFIG_124M)
+	model.eval() #Disable dropout during inference
+
+	device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+	model.to(device)# Not neccessary for nn.Module class
+	torch.manual_seed(123)#For the reproducibility
+	with torch.no_grad(): # Disable gradient tracking, as not training
+		train_loss = calc_loss_loader(train_loader, model, device)
+		val_loss = calc_loss_loader(train_loader, model, device)
+		print("Training loss:", train_loss)
+		print("Validation loss:", val_loss)
+		
+
+
+
+def calc_loss_batch(input_batch, target_batch, model, device):
+	input_batch, target_batch = input_batch.to(device), target_batch.to(device)
+	logits = model(input_batch)
+	loss = torch.nn.functional.cross_entropy(logits.flatten(0,1), target_batch.flatten())
+	return loss
+
+def calc_loss_loader(data_loader, model, device, num_batches=None):
+	total_loss = 0
+	if len(data_loader) == 0:
+		return float("nan")
+	elif num_batches is None:
+		num_batches	= len(data_loader)
+	else:
+		#Reduce the number of batches to match the total number of batches in the data loader
+		#if num_batches exceed the number of batches in the data loader
+		num_batches = min(num_batches, len(data_loader))
+	for i, (input_batch, target_batch) in enumerate(data_loader):
+		if i < num_batches:
+			loss = calc_loss_batch(input_batch, target_batch, model, device)
+			total_loss += loss.item()
+		else:
+			break
+	return total_loss / num_batches
+	
 
 evaluating_LLM_performance()
