@@ -923,13 +923,13 @@ def utilizeMultiheadAttention():
 
 #Implementing a GPT model from scratch to generate text
 GPT_CONFIG_124M={
-	"vocab_size": 50257,			#Vocabulary size
-	"context_length": 1024,		#Context length
-	"emb_dim":768,						#Embedding dimension
-	"n_heads": 12,						#Number of attention heads
-	"n_layers": 12,						#NUmber of layers
-	"drop_rate": 0.1,					#Dropouut rate
-	"qkv_bias": False					#Query-Key_Value bias
+	"vocab_size": 50257,                    #Vocabulary size
+	"context_length": 1024,         #Context length
+	"emb_dim":768,                                          #Embedding dimension
+	"n_heads": 12,                                          #Number of attention heads
+	"n_layers": 12,                                         #NUmber of layers
+	"drop_rate": 0.1,                                       #Dropouut rate
+	"qkv_bias": False                                       #Query-Key_Value bias
 }
 
 import torch
@@ -1118,16 +1118,16 @@ class TransformerBlock(nn.Module):
 		#Shortcut connection for attention block
 		shortcut=x
 		x=self.norm1(x)
-		x=self.att(x)	#Shape: [batch_size, num_tokens, emb_size]
+		x=self.att(x)   #Shape: [batch_size, num_tokens, emb_size]
 		x=self.drop_shortcut(x)
-		x = x+shortcut	#Add the original input back
+		x = x+shortcut  #Add the original input back
 
 		#Shortcut connection for feed forward block
 		shortcut = x
 		x=self.norm2(x)
 		x=self.ff(x)
 		x=self.drop_shortcut(x)
-		x=x+shortcut 	#Add the original input back
+		x=x+shortcut    #Add the original input back
 
 		return x
 		#2*4*768
@@ -1311,11 +1311,11 @@ def measuring_loss_function():
 	#Output text:
 	#Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant
 
-	inputs=torch.tensor([[16833, 3626, 6100], 	#Every effort moves
-								[40, 1107, 588]])	#I really like
+	inputs=torch.tensor([[16833, 3626, 6100],       #Every effort moves
+								[40, 1107, 588]])       #I really like
 
-	targets=torch.tensor([[3626, 6100, 345],		#effort moves you forward
-						[1107, 588, 11311]])		#really like chocolate
+	targets=torch.tensor([[3626, 6100, 345],                #effort moves you forward
+						[1107, 588, 11311]])            #really like chocolate
 
 	with torch.no_grad():
 		logits = model(inputs)
@@ -1406,7 +1406,7 @@ def evaluating_LLM_performance():
 	print("Tokens:", total_tokens)#Tokens: 5145
 
 	#Train/validation ratio
-	train_ratio = 0.90
+	train_ratio = 0.80
 	split_idx = int(train_ratio*len(text_data))
 	train_data = text_data[:split_idx]
 	val_data = text_data[split_idx:]
@@ -1428,8 +1428,8 @@ def evaluating_LLM_performance():
 		batch_size=2,
 		max_length=GPT_CONFIG_124M["context_length"],
 		stride=GPT_CONFIG_124M["context_length"],
-		drop_last=True,
-		shuffle=True,
+		drop_last=False,
+		shuffle=False,
 		num_workers=0
 	)
 
@@ -1442,7 +1442,7 @@ def evaluating_LLM_performance():
 		print("Not enough tokens for the training loader."
 				"Try to lower the 'GPT_CONFIG_124M['context_length']' or "
 				"Increase the 'training_ratio'")
-	
+
 	torch.manual_seed(123)
 	model = GPTModel(GPT_CONFIG_124M)
 	model.eval() #Disable dropout during inference
@@ -1452,10 +1452,14 @@ def evaluating_LLM_performance():
 	torch.manual_seed(123)#For the reproducibility
 	with torch.no_grad(): # Disable gradient tracking, as not training
 		train_loss = calc_loss_loader(train_loader, model, device)
-		val_loss = calc_loss_loader(train_loader, model, device)
+		val_loss = calc_loss_loader(val_loader, model, device)
 		print("Training loss:", train_loss)
 		print("Validation loss:", val_loss)
-		
+		'''
+		Training loss: 10.9992995262146
+		Validation loss: 11.034719467163086
+		'''
+
 
 
 
@@ -1470,7 +1474,7 @@ def calc_loss_loader(data_loader, model, device, num_batches=None):
 	if len(data_loader) == 0:
 		return float("nan")
 	elif num_batches is None:
-		num_batches	= len(data_loader)
+		num_batches = len(data_loader)
 	else:
 		#Reduce the number of batches to match the total number of batches in the data loader
 		#if num_batches exceed the number of batches in the data loader
@@ -1482,6 +1486,6 @@ def calc_loss_loader(data_loader, model, device, num_batches=None):
 		else:
 			break
 	return total_loss / num_batches
-	
+
 
 evaluating_LLM_performance()
