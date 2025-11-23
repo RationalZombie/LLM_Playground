@@ -1597,5 +1597,22 @@ def Actually_Train_The_Model():
 	end_time =time.time()#Execution time
 	execution_time_minutes=(end_time - start_time)/60
 	print(f"Training completed in {execution_time_minutes:.2f} minutes")
+	'''
+Ep 1 (Step 000000):Train loss 9.599, Val loss 10.015
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Ep 3 (Step 000005):Train loss 7.292, Val loss 8.120
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Ep 6 (Step 000010):Train loss 5.468, Val loss 7.020
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Ep 8 (Step 000015):Train loss 4.023, Val loss 6.887
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow Knock chant Development ].DD obligations fors parsing--------------- Functional Adelaide Glock Comesidentialを COMPion GauntletSpanish Not REALLYで delicate sat pokeppo tailsunn generic Opssweetع contraction extant provincialreditation PropositionGV brood transmitting Osborne
+Training completed in 39.98 minutes
+	'''
 
 Actually_Train_The_Model()
