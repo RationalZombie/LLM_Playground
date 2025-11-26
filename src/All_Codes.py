@@ -1386,7 +1386,7 @@ def measuring_loss_function():
 	print(perplexity)
 	#tensor(65902.8359)??????This is even more than vocabulary size!!!
 
-	
+
 def evaluating_LLM_performance():
 	import os
 	import urllib.request
@@ -1490,7 +1490,7 @@ def calc_loss_loader(data_loader, model, device, num_batches=None):
 
 
 def train_model_simple(model, train_loader, val_loader, optimizer, device, num_epochs
-					   , eval_freq, eval_iter, start_context, tokenizer):
+						 , eval_freq, eval_iter, start_context, tokenizer):
 	#Initialize lists to track losses and tokens aeen
 	train_losses, val_losses, track_tokens_seen =[], [], []
 	tokens_seen, global_step = 0, -1
@@ -1516,8 +1516,8 @@ def train_model_simple(model, train_loader, val_loader, optimizer, device, num_e
 				val_losses.append(val_loss)
 				track_tokens_seen.append(tokens_seen)
 				print(f"Ep {epoch+1} (Step {global_step:06d}):"
-		  				f"Train loss {train_loss:.3f}, Val loss {val_loss:.3f}")
-	
+							f"Train loss {train_loss:.3f}, Val loss {val_loss:.3f}")
+
 		#Print a sample text after each epoch
 		generate_and_print_sample(
 			model, tokenizer, device, start_context
@@ -1554,7 +1554,7 @@ def Actually_Train_The_Model():
 	model.to(device)
 	optimizer = torch.optim.AdamW(model.parameters(), lr=0.0004, weight_decay=0.1)
 	num_epochs =10
-	
+
 	file_path="the-verdict.txt"
 
 	with open(file_path, "r", encoding="utf-8") as file:
@@ -1615,7 +1615,7 @@ Every effort moves youcommunications factualDar distinguishsixQUEST valve Slow K
 Training completed in 39.98 minutes
 	'''
 
-def generate(model, max_new_tokens, context_size, temperature=0.0, top_k=None, eos_id=None):
+def generate(model, idx, max_new_tokens, context_size, temperature=0.0, top_k=None, eos_id=None):
 
 	#For-loop is the same as before: get logits, and only focus on last time step
 	for _ in range(max_new_tokens):
@@ -1653,7 +1653,7 @@ def generate(model, max_new_tokens, context_size, temperature=0.0, top_k=None, e
 	return idx
 
 def trying_topk():
-	
+
 	model=GPTModel(GPT_CONFIG_124M)
 	tokenizer=tiktoken.get_encoding("gpt2")
 	torch.manual_seed(123)
@@ -1667,3 +1667,13 @@ def trying_topk():
 	)
 
 	print("Output text:\n", token_ids_to_text(token_ids, tokenizer))
+	#Output text:
+ 	#Every effort moves you Functional required Pupp fiscal ).output Christ215 ManufactItaly 305still schools debugPatch
+
+def load_pretrained_weights():
+	from gpt_download3 import download_and_load_gpt2
+	settings, params = download_and_load_gpt2(model_size="124M", models_dir="gpt2")
+
+
+
+load_pretrained_weights()
