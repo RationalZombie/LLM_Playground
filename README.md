@@ -1,5 +1,5 @@
 # Build a large language model (LLM) from scratch
-This is my journey of implementing a full GPT-2 architecture while studying machine learning.
+This is my journey of implementing a full GPT-2 architecture while studying machine learning. This would demonstrate my abilities of self-learning and preserverance
 
 Thanks Vizuara on YouTube to give us the playlist "Build LLMs from scratch" to make this repository possible.
 
