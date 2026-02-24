@@ -16,7 +16,7 @@ Including all my trials throughout my learning process, including the best pract
 Full GPT Architecture implementation based on original **"Attention Is All You Need"** paper.
 (https://arxiv.org/pdf/1706.03762)
 
-## `the-verdict.txt` and `gpt_downlaod3.py'
+## `the-verdict.txt` and `gpt_downlaod3.py`
 These are documents provided by Vizuara. For training loop and model weights downloading.
 
 I am not affiliated with Vizuara. Follow Vizuara at https://www.youtube.com/@vizuara
