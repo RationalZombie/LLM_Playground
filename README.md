@@ -1,18 +1,22 @@
 # Let's build a large language model (LLM) from scratch!
-This is my journey of implementing a full GPT-2 architecture while studying machine learning, providing a full exploration about every component of GPT archetecture for myself to review anytime, as well as for you!
+This is my journey of implementing a full GPT-2 architecture while studying machine learning, providing a full exploration about every component of GPT archetecture.
 
-Thanks Vizuara on YouTube to give us the playlist "Build LLMs from scratch" to make this repository possible, and most of the code is directed by this playlist.
+Thanks YouTuber **Vizuara** on YouTube to give us the playlist **"Build LLMs from scratch"** to make this repository possible.
 
 # Current Status and Goals
-The current product is a foundation model with OpenAI pretrained weights loaded.
+When I created the model I didn't use `Jupyter Notebook` for my exploration back then.
 
-The goal of this repository is to finetune the model to downstream task like spam filter or smart assistant.
+There is a Jupyter Notebook version of this repository called "Understand LLM" (https://github.com/annoyingRat0528/Understand-LLM), which is also based on Vizuara's notebook that they generously shared.
 
 # File Description
-## All_Foundation_Model_Explorations
+## `All_Foundation_Model_Explorations`
 Including all my trials throughout my learning process, including the best practice introduced by Vizuara's playlist.
 
-Some may ask **why don't you use Jupyter Notebook?** I would say that it is more intuitive for me to just enclose different trails into different functions, and call them when needed.
+## `GPT-2.py`
+Full GPT Architecture implementation based on original **"Attention Is All You Need"** paper.
+(https://arxiv.org/pdf/1706.03762)
 
-## GPT-2.py
-Full GPT Architecture implementation. Not yet added trained parameters.
+## `the-verdict.txt` and `gpt_downlaod3.py'
+These are documents provided by Vizuara. For training loop and model weights downloading.
+
+I am not affiliated with Vizuara. Follow Vizuara at https://www.youtube.com/@vizuara
