@@ -1,5 +1,7 @@
 # Streamlined End-to-End LLM Pretraining and Evaluation Experience
 
+<img width="896" height="706" alt="Screenshot showing a PyPlot loss graph and training log in the terminal." src="https://github.com/user-attachments/assets/b2cec194-5738-49b3-93af-12f7275eef27" />
+
 > [!NOTE]
 > This repository is intended for those who wants to do experiments about LLMs. 
 
