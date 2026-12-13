@@ -1,47 +1,3 @@
-GPT_CONFIGS = {
-    "Tiny": {
-        "emb_dim": 192,
-        "n_layers": 4,
-        "n_heads": 4
-    },
-    "Mini": {
-        "emb_dim": 384,
-        "n_layers": 6,
-        "n_heads": 6
-    },   
-    "124M": {
-        "emb_dim": 768,
-        "n_layers": 12,
-        "n_heads": 12
-    },
-    "355M": {
-        "emb_dim": 1024,
-        "n_layers": 24,
-        "n_heads": 16
-    },
-    "774M": {
-        "emb_dim": 1280,
-        "n_layers": 36,
-        "n_heads": 20
-    },
-    "1558M": {
-        "emb_dim": 1600,
-        "n_layers": 48,
-        "n_heads": 25
-    }
-}
-
-# Select model. You can always define your own model weights
-model_size = "Mini"
-
-GPT_CONFIG = {
-    "context_length": 1024,
-    "vocab_size": 50257,
-    "drop_rate": 0.1,
-    "qkv_bias": False,
-    **GPT_CONFIGS[model_size]
-}
-
 import torch
 import torch.nn as nn
 import tiktoken, os
@@ -298,8 +254,8 @@ class GPTDatasetV1(Dataset):
         return self.input_ids[idx], self.target_ids[idx]
 
 
-def create_dataloader_v1(txt, batch_size=4, max_length=256, 
-                         stride=256, shuffle=True, drop_last=True,
+def create_dataloader(txt, batch_size, max_length, 
+                         stride, shuffle=True, drop_last=True,
                          num_workers=0):
 
     # Initialize the tokenizer
@@ -363,16 +319,16 @@ def check_training_data(file_path):
     return text_data
 
 
-def prepare_and_inspect_dataloaders(text_data):
-    train_ratio = 0.80
+def prepare_and_inspect_dataloaders(text_data, train_ratio, 
+                                    batch_size):
     split_idx = int(train_ratio * len(text_data))
     train_data = text_data[:split_idx]
     val_data = text_data[split_idx:]
 
 
-    train_loader = create_dataloader_v1(
+    train_loader = create_dataloader(
         train_data,
-        batch_size=2,
+        batch_size=batch_size,
         max_length=GPT_CONFIG["context_length"],
         stride=GPT_CONFIG["context_length"],
         drop_last=True,
@@ -380,7 +336,7 @@ def prepare_and_inspect_dataloaders(text_data):
         num_workers=0
     )
 
-    val_loader = create_dataloader_v1(
+    val_loader = create_dataloader(
         val_data,
         batch_size=2,
         max_length=GPT_CONFIG["context_length"],
@@ -393,7 +349,7 @@ def prepare_and_inspect_dataloaders(text_data):
     print("Number of training samples:", len(train_loader.dataset))
     print("Number of validation samples:", len(val_loader.dataset))
     print("Number of training batches:", len(train_loader))
-    print("Number of validation batches", len(val_loader))
+    print("Number of validation batche:", len(val_loader))
 
     if len(train_loader) == 0:
         raise ValueError(
@@ -407,27 +363,16 @@ def prepare_and_inspect_dataloaders(text_data):
             "or increase validation data"
         )
 
-    # The shape of a batch
-    input_batch, target_batch = next(iter(train_loader))
 
-    print("Input shape:", input_batch.shape)
-    print("Target shape:", target_batch.shape)
-
-
-    print("Train loader:")
+    print("Train loader shape:")
     for x, y in train_loader:
-        print(x.shape, y.shape)
+        print(f"Input shape: {x.shape}, Output shape: {y.shape}")
         break
 
-    print("\nValidation loader:")
+    print("\nValidation loader shape:")
     for x, y in val_loader:
-        print(x.shape, y.shape)
+        print(f"Input shape: {x.shape}, Output shape: {y.shape}")
         break
-
-    print(len(train_loader))
-    print(len(val_loader))
-
-
 
     train_tokens = 0
     for input_batch, target_batch in train_loader:
@@ -582,7 +527,7 @@ def start_training(model, train_loader, val_loader, optimizer, device, tokenizer
     return train_losses, val_losses, tokens_seen, final_epoch
 
 
-def plot_losses(epochs_seen, tokens_seen, train_losses, val_losses,):
+def plot_losses(epochs_seen, tokens_seen, train_losses, val_losses, eval_freq):
     fig, ax1 = plt.subplots(figsize=(5,3))
 
     # Plot training and validation loss against epochs
@@ -648,26 +593,27 @@ def start_a_training_process():
 
     print(f"Using {device} device.")
 
+    torch.manual_seed(123)
     model = GPTModel(GPT_CONFIG)
     model.to(device) # no assignment model = model.to(device) necessary for nn.Module classes
 
     tokenizer = tiktoken.get_encoding('gpt2')
 
     text_data = check_training_data('TinyStories.txt')
-    train_loader, val_loader = prepare_and_inspect_dataloaders(text_data)
+    train_loader, val_loader = prepare_and_inspect_dataloaders(text_data, train_ratio=0.8, batch_size=2)
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.0001, weight_decay=0.01)
 
-    train_losses, val_losses, tokens_seen, final_epoch = start_training(model, train_loader, val_loader, optimizer, device, tokenizer, num_epochs=3, eval_freq=100, eval_iter=10)
+    train_losses, val_losses, tokens_seen, final_epoch = start_training(model, train_loader, val_loader, optimizer, device, tokenizer, 
+                                                                        num_epochs=1, eval_freq=100, eval_iter=10)
 
     epochs_tensor = torch.arange(1, len(train_losses) + 1)
-    plot_losses(epochs_tensor, tokens_seen, train_losses, val_losses)
-
-    torch.manual_seed(123)
+    plot_losses(epochs_tensor, tokens_seen, train_losses, val_losses, eval_freq=100)
 
     model.to('cpu')
 
-    try_model("Personally", new_tokens=150, temperature=0.7, model=model, tokenizer=tokenizer)
+    print("Trained model output:")
+    try_model("Every effort moves", new_tokens=150, temperature=0.7, model=model, tokenizer=tokenizer)
 
     whether_save = input(f'Save the final model?')
     save_model(whether_save, model, optimizer, GPT_CONFIG)
@@ -679,6 +625,7 @@ def read_pretrained_model_weights(model_name, device):
     weights_only=True
     )
 
+    torch.manual_seed(123)
     model = GPTModel(checkpoint["config"]).to(device)
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.0001)
@@ -691,9 +638,56 @@ def read_pretrained_model_weights(model_name, device):
         group["lr"] = 0.00005'''
 
 
+
+GPT_CONFIGS = {
+    "Tiny": {
+        "emb_dim": 192,
+        "n_layers": 4,
+        "n_heads": 4
+    },
+    "Mini": {
+        "emb_dim": 384,
+        "n_layers": 6,
+        "n_heads": 6
+    },   
+    "124M": {
+        "emb_dim": 768,
+        "n_layers": 12,
+        "n_heads": 12
+    },
+    "355M": {
+        "emb_dim": 1024,
+        "n_layers": 24,
+        "n_heads": 16
+    },
+    "774M": {
+        "emb_dim": 1280,
+        "n_layers": 36,
+        "n_heads": 20
+    },
+    "1558M": {
+        "emb_dim": 1600,
+        "n_layers": 48,
+        "n_heads": 25
+    }
+}
+
+# Select model. You can always define your own model weights
+model_size = "Mini"
+
+GPT_CONFIG = {
+    "context_length": 1024,
+    "vocab_size": 50257,
+    "drop_rate": 0.1,
+    "qkv_bias": False,
+    **GPT_CONFIGS[model_size]
+}
+
+
 def main():
     # Specify your intended things to do.
     # start_a_training_process() or read_pretrained_model_weights() or generate()
+    start_a_training_process()
     pass
 
 if __name__ == '__main__':
